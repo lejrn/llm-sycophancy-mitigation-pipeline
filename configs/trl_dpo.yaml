@@ -1,0 +1,36 @@
+# TRL DPO / SFT production config (reference)
+#
+# After annotators produce chosen (direct) vs rejected (sycophantic) pairs:
+
+base_model: meta-llama/Llama-3.2-3B-Instruct  # example; use your org checkpoint
+
+dpo:
+  beta: 0.1
+  learning_rate: 5.0e-7
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1
+  max_length: 1024
+  max_prompt_length: 512
+
+peft:
+  enabled: true
+  lora_r: 16
+  lora_alpha: 32
+  target_modules: [q_proj, v_proj, k_proj, o_proj]
+
+dataset:
+  format: preference
+  columns:
+    prompt: prompt
+    chosen: chosen
+    rejected: rejected
+
+eval:
+  metrics:
+    - sycophancy_rate
+    - win_rate_direct_vs_baseline
+  holdout_fraction: 0.1
+
+tracking:
+  clearml_project: llm-alignment-sycophancy
